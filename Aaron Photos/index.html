@@ -4,16 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Aaron Marker | The Archive</title>
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- GSAP for High-End Motion -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
-    
+
     <style>
-        /* Typography Setup */
         @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&family=Inter:wght@200;300;400&display=swap');
-        
+
         :root {
             --bg-color: #050505;
             --text-main: #e0e0e0;
@@ -26,84 +23,250 @@
             color: var(--text-main);
             font-family: 'Inter', sans-serif;
             overflow-x: hidden;
-            cursor: none; /* Hide default cursor for custom one */
+            cursor: none;
         }
 
         .serif { font-family: 'Playfair Display', serif; }
-
         ::selection { background: rgba(255,255,255,0.1); color: #fff; }
 
-        /* Procedural Film Grain */
+        /* ── Film Grain ── */
         .film-grain {
             position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
             pointer-events: none; z-index: 50; opacity: 0.06;
             background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
         }
 
-        /* Custom Cursor */
+        /* ── Background Watermark ── */
+        #bg-watermark {
+            position: fixed;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: 'Playfair Display', serif;
+            font-size: 20vw;
+            font-style: italic;
+            color: white;
+            opacity: 0.018;
+            pointer-events: none;
+            z-index: 1;
+            white-space: nowrap;
+            user-select: none;
+            letter-spacing: -0.02em;
+        }
+
+        /* ── Custom Cursor ── */
         #cursor-dot, #cursor-ring {
-            position: fixed; top: 0; left: 0; transform: translate(-50%, -50%);
-            border-radius: 50%; pointer-events: none; z-index: 9999;
+            position: fixed; top: 0; left: 0;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
         }
         #cursor-dot { width: 6px; height: 6px; background: white; }
-        #cursor-ring { width: 36px; height: 36px; border: 1px solid rgba(255,255,255,0.4); transition: width 0.3s, height 0.3s, border-color 0.3s; }
-        
-        .hover-active #cursor-ring { width: 50px; height: 50px; border-color: white; background: rgba(255,255,255,0.05); }
+        #cursor-ring {
+            width: 36px; height: 36px;
+            border: 1px solid rgba(255,255,255,0.4);
+            transition: width 0.3s, height 0.3s, border-color 0.3s, background 0.3s;
+        }
+        .hover-active #cursor-ring {
+            width: 50px; height: 50px;
+            border-color: white;
+            background: rgba(255,255,255,0.05);
+        }
 
-        /* Preloader */
+        /* ── Preloader ── */
         #preloader {
-            position: fixed; inset: 0; background: var(--bg-color);
-            z-index: 9990; display: flex; flex-direction: column;
-            justify-content: center; items-center; align-items: center; text-align: center;
+            position: fixed; inset: 0;
+            background: var(--bg-color);
+            z-index: 9990;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
         }
 
-        /* Editorial Masonry Layout */
-        .masonry-grid {
-            column-count: 1; column-gap: 3rem;
-            padding: 2rem; max-w: 90rem; margin: 0 auto;
+        /* Typewriter cursor blink */
+        #tw-cursor {
+            display: inline-block;
+            width: 2px; height: 1.1em;
+            background: rgba(224,224,224,0.7);
+            margin-left: 2px;
+            vertical-align: text-bottom;
+            animation: blink 0.75s step-end infinite;
         }
-        @media (min-width: 768px) { .masonry-grid { column-count: 2; } }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50%       { opacity: 0; }
+        }
+
+        #preloader-line { opacity: 0; }
+        #preloader-sub  { opacity: 0; }
+        #preloader-attr { opacity: 0; }
+
+        /* ── Editorial Masonry Layout ── */
+        .masonry-grid {
+            column-count: 1;
+            column-gap: 3rem;
+            padding: 2rem;
+            max-width: 90rem;
+            margin: 0 auto;
+        }
+        @media (min-width: 768px)  { .masonry-grid { column-count: 2; } }
         @media (min-width: 1200px) { .masonry-grid { column-count: 3; } }
 
-        .masonry-item {
-            break-inside: avoid; margin-bottom: 5rem;
-            position: relative; opacity: 0; transform: translateY(40px);
+        /* ── Chapter Dividers ── */
+        .chapter-divider {
+            column-span: all;
+            break-inside: avoid;
+            margin: 5rem 0 4rem;
+            text-align: center;
+            opacity: 0;
+        }
+        .chapter-divider-line {
+            display: block;
+            width: 1px; height: 60px;
+            background: rgba(255,255,255,0.1);
+            margin: 0 auto;
+        }
+        .chapter-divider-line.top    { margin-bottom: 2.5rem; }
+        .chapter-divider-line.bottom { margin-top: 2.5rem; }
+        .chapter-number {
+            font-size: 0.6rem;
+            letter-spacing: 0.5em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 0.6rem;
+        }
+        .chapter-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2.2rem, 5vw, 4.5rem);
+            font-style: italic;
+            color: rgba(255,255,255,0.82);
+            line-height: 1;
         }
 
-        /* Image Styling & FX */
-        .art-container {
-            overflow: hidden; position: relative; background: #0a0a0a;
-            border: 1px solid rgba(255,255,255,0.03);
+        /* ── Masonry Items ── */
+        .masonry-item {
+            break-inside: avoid;
+            margin-bottom: 5rem;
+            position: relative;
+            /* Initial state for clip-path wipe reveal */
+            clip-path: inset(0 100% 0 0);
         }
-        
+
+        /* ── Image Styling & FX ── */
+        .art-container {
+            overflow: hidden;
+            position: relative;
+            background: #0a0a0a;
+            border: 1px solid rgba(255,255,255,0.03);
+            cursor: none;
+        }
         .art-image {
             width: 100%; height: auto; display: block;
             filter: grayscale(40%) contrast(1.1) brightness(0.9);
-            transition: filter 1s cubic-bezier(0.16, 1, 0.3, 1), transform 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+            transition: filter 1s cubic-bezier(0.16, 1, 0.3, 1),
+                        transform 1.5s cubic-bezier(0.16, 1, 0.3, 1);
             will-change: transform, filter;
         }
-
         .masonry-item:hover .art-image {
             filter: grayscale(0%) contrast(1.05) brightness(1);
             transform: scale(1.04);
         }
 
         .caption {
-            margin-top: 1.5rem; display: flex; justify-content: space-between; align-items: baseline;
+            margin-top: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
         }
-        .caption-title { font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); }
-        .caption-number { font-size: 0.65rem; letter-spacing: 0.2em; opacity: 0.4; font-family: monospace; }
+        .caption-title  { font-size: 0.8rem;  letter-spacing: 0.1em;  text-transform: uppercase; color: var(--text-muted); }
+        .caption-number { font-size: 0.65rem; letter-spacing: 0.2em;  opacity: 0.4; font-family: monospace; }
 
-        /* Audio Button */
+        /* ── Audio Button ── */
         .audio-btn {
-            background: none; border: 1px solid rgba(255,255,255,0.2);
-            padding: 0.5rem 1rem; border-radius: 50px; color: white;
-            font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase;
-            cursor: none; transition: all 0.3s;
+            background: none;
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            color: white;
+            font-size: 0.65rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            cursor: none;
+            transition: all 0.3s;
         }
         .audio-btn:hover { background: white; color: black; }
-        
-        /* Smooth Scroll Setup */
+
+        /* ── LIGHTBOX ── */
+        #lightbox {
+            position: fixed; inset: 0;
+            background: rgba(4, 4, 4, 0.97);
+            z-index: 9980;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        #lightbox.is-open {
+            opacity: 1;
+            pointer-events: all;
+        }
+        #lightbox-img {
+            max-width: 88vw;
+            max-height: 86vh;
+            object-fit: contain;
+            display: block;
+            transform: scale(0.93);
+            transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+            filter: brightness(0.96);
+        }
+        #lightbox.is-open #lightbox-img {
+            transform: scale(1);
+        }
+        #lightbox-close {
+            position: absolute;
+            top: 2rem; right: 2.5rem;
+            color: rgba(255,255,255,0.35);
+            font-size: 0.6rem;
+            letter-spacing: 0.35em;
+            text-transform: uppercase;
+            cursor: none;
+            transition: color 0.3s;
+        }
+        #lightbox-close:hover { color: white; }
+
+        #lightbox-prev, #lightbox-next {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(255,255,255,0.2);
+            font-size: 0.6rem;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            cursor: none;
+            transition: color 0.3s;
+            padding: 1.5rem;
+            user-select: none;
+        }
+        #lightbox-prev { left: 1.5rem; }
+        #lightbox-next { right: 1.5rem; }
+        #lightbox-prev:hover, #lightbox-next:hover { color: white; }
+
+        #lightbox-caption {
+            position: absolute;
+            bottom: 2rem; left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.6rem;
+            letter-spacing: 0.35em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.2);
+            white-space: nowrap;
+            font-family: monospace;
+        }
+
         html { scroll-behavior: auto; }
     </style>
 </head>
@@ -112,22 +275,30 @@
     <!-- Cinematic Preloader -->
     <div id="preloader">
         <div class="max-w-2xl px-6" id="preloader-content">
-            <p class="serif italic text-2xl md:text-4xl text-gray-300 leading-relaxed mb-8">
-                "The canvas is a mirror, reflecting not the world as it is, but the shadows we cast upon it."
-            </p>
-            <div class="w-px h-12 bg-white/20 mx-auto mb-8"></div>
-            <p class="text-[9px] uppercase tracking-[0.4em] text-gray-500">Loading the Archive...</p>
+            <p class="serif italic text-2xl md:text-4xl text-gray-300 leading-relaxed mb-3" id="tw-text"><span id="tw-cursor"></span></p>
+            <p class="text-xs tracking-widest text-gray-600 mb-8" id="preloader-attr"></p>
+            <div class="w-px h-12 bg-white/20 mx-auto mb-8" id="preloader-line"></div>
+            <p class="text-[9px] uppercase tracking-[0.4em] text-gray-500" id="preloader-sub">Entering the Archive...</p>
         </div>
     </div>
 
-    <!-- UI Elements -->
+    <!-- UI Layer -->
     <div class="film-grain"></div>
+    <div id="bg-watermark">MARKER</div>
     <div id="cursor-dot"></div>
     <div id="cursor-ring"></div>
 
-    <!-- Hidden Audio Player (Cinematic Dark Ambient) -->
+    <!-- Lightbox -->
+    <div id="lightbox" role="dialog" aria-modal="true" aria-label="Image viewer">
+        <span id="lightbox-close" role="button" tabindex="0">Esc / Close</span>
+        <span id="lightbox-prev" role="button" tabindex="0">&#8592; Prev</span>
+        <img id="lightbox-img" src="" alt="Artwork fullscreen view">
+        <span id="lightbox-next" role="button" tabindex="0">Next &#8594;</span>
+        <span id="lightbox-caption"></span>
+    </div>
+
+    <!-- Audio -->
     <audio id="bg-audio" loop>
-        <!-- Using a high-quality royalty-free ambient drone placeholder -->
         <source src="https://cdn.pixabay.com/download/audio/2022/10/25/audio_2e259e8f47.mp3?filename=dark-ambient-drone-123793.mp3" type="audio/mpeg">
     </audio>
 
@@ -135,14 +306,14 @@
     <nav class="fixed top-0 w-full p-6 md:p-10 flex justify-between items-start z-40 mix-blend-difference pointer-events-none">
         <div class="pointer-events-auto interactive-hover">
             <h1 class="serif text-2xl md:text-4xl italic text-white leading-none">Aaron Marker</h1>
-            <p class="text-[9px] uppercase tracking-[0.4em] mt-3 text-gray-400">Selected Works & Fragments</p>
+            <p class="text-[9px] uppercase tracking-[0.4em] mt-3 text-gray-400">Selected Works &amp; Fragments</p>
         </div>
         <div class="pointer-events-auto interactive-hover">
             <button class="audio-btn" id="audio-toggle">Audio: Off</button>
         </div>
     </nav>
 
-    <!-- Hero Spacer -->
+    <!-- Hero -->
     <header class="h-[60vh] flex flex-col items-center justify-end pb-20 text-center relative z-10">
         <p class="text-[10px] uppercase tracking-[0.5em] text-gray-500 mb-6" id="hero-subtitle">Chapter I</p>
         <h2 class="serif text-5xl md:text-8xl italic text-white opacity-90" id="hero-title">The Fragments</h2>
@@ -150,9 +321,7 @@
 
     <!-- Masonry Gallery -->
     <main class="relative z-10 pb-40">
-        <div class="masonry-grid" id="gallery">
-            <!-- JavaScript will inject the 48 images here -->
-        </div>
+        <div class="masonry-grid" id="gallery"></div>
     </main>
 
     <!-- Footer -->
@@ -161,142 +330,263 @@
         <p class="text-[10px] uppercase tracking-widest text-gray-600">&copy; 2026 Aaron Marker</p>
     </footer>
 
-    <!-- Core Logic -->
     <script>
         gsap.registerPlugin(ScrollTrigger);
 
-        // --- Custom Cursor Logic ---
-        const cursorDot = document.getElementById('cursor-dot');
+        // ── CURSOR ──────────────────────────────────────────────────────
+        const cursorDot  = document.getElementById('cursor-dot');
         const cursorRing = document.getElementById('cursor-ring');
-        
+
         window.addEventListener('mousemove', (e) => {
-            gsap.to(cursorDot, { x: e.clientX, y: e.clientY, duration: 0.1 });
-            gsap.to(cursorRing, { x: e.clientX, y: e.clientY, duration: 0.4, ease: "power2.out" });
+            gsap.to(cursorDot,  { x: e.clientX, y: e.clientY, duration: 0.1 });
+            gsap.to(cursorRing, { x: e.clientX, y: e.clientY, duration: 0.4, ease: 'power2.out' });
         });
 
-        const addHoverEffect = () => {
-            document.body.classList.add('hover-active');
-        };
-        const removeHoverEffect = () => {
-            document.body.classList.remove('hover-active');
-        };
+        const addHover    = () => document.body.classList.add('hover-active');
+        const removeHover = () => document.body.classList.remove('hover-active');
 
-        // --- Audio Logic ---
-        const audio = document.getElementById('bg-audio');
+        // ── AUDIO ───────────────────────────────────────────────────────
+        const audio    = document.getElementById('bg-audio');
         const audioBtn = document.getElementById('audio-toggle');
-        let isPlaying = false;
+        let isPlaying  = false;
 
         audioBtn.addEventListener('click', () => {
             if (isPlaying) {
                 audio.pause();
-                audioBtn.innerText = "Audio: Off";
-                gsap.to(audioBtn, { backgroundColor: "transparent", color: "white" });
+                audioBtn.innerText = 'Audio: Off';
+                gsap.to(audioBtn, { backgroundColor: 'transparent', color: 'white' });
             } else {
-                audio.volume = 0.4; // Keep it subtle and atmospheric
-                audio.play();
-                audioBtn.innerText = "Audio: On";
-                gsap.to(audioBtn, { backgroundColor: "white", color: "black" });
+                audio.volume = 0.4;
+                audio.play().catch(() => {}); // suppress autoplay policy errors
+                audioBtn.innerText = 'Audio: On';
+                gsap.to(audioBtn, { backgroundColor: 'white', color: 'black' });
             }
             isPlaying = !isPlaying;
         });
-        audioBtn.addEventListener('mouseenter', addHoverEffect);
-        audioBtn.addEventListener('mouseleave', removeHoverEffect);
+        audioBtn.addEventListener('mouseenter', addHover);
+        audioBtn.addEventListener('mouseleave', removeHover);
 
-        // --- Gallery Generation (48 Images) ---
-        const gallery = document.getElementById('gallery');
+        // ── LIGHTBOX ────────────────────────────────────────────────────
+        const lightbox        = document.getElementById('lightbox');
+        const lightboxImg     = document.getElementById('lightbox-img');
+        const lightboxCaption = document.getElementById('lightbox-caption');
+        const lightboxClose   = document.getElementById('lightbox-close');
+        const lightboxPrev    = document.getElementById('lightbox-prev');
+        const lightboxNext    = document.getElementById('lightbox-next');
+
+        const imageData = []; // populated during gallery build
+        let currentIndex = 0;
+
+        function openLightbox(index) {
+            currentIndex = index;
+            lightboxImg.src        = imageData[index].src;
+            lightboxCaption.textContent = imageData[index].caption;
+            lightbox.classList.add('is-open');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeLightbox() {
+            lightbox.classList.remove('is-open');
+            document.body.style.overflow = '';
+        }
+
+        function showPrev() {
+            currentIndex = (currentIndex - 1 + imageData.length) % imageData.length;
+            lightboxImg.src        = imageData[currentIndex].src;
+            lightboxCaption.textContent = imageData[currentIndex].caption;
+        }
+
+        function showNext() {
+            currentIndex = (currentIndex + 1) % imageData.length;
+            lightboxImg.src        = imageData[currentIndex].src;
+            lightboxCaption.textContent = imageData[currentIndex].caption;
+        }
+
+        lightboxClose.addEventListener('click', closeLightbox);
+        lightboxPrev.addEventListener('click',  showPrev);
+        lightboxNext.addEventListener('click',  showNext);
+
+        // Close on backdrop click
+        lightbox.addEventListener('click', (e) => {
+            if (e.target === lightbox) closeLightbox();
+        });
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (!lightbox.classList.contains('is-open')) return;
+            if (e.key === 'Escape')     closeLightbox();
+            if (e.key === 'ArrowLeft')  showPrev();
+            if (e.key === 'ArrowRight') showNext();
+        });
+
+        // Cursor hover on lightbox controls
+        [lightboxClose, lightboxPrev, lightboxNext].forEach(el => {
+            el.addEventListener('mouseenter', addHover);
+            el.addEventListener('mouseleave', removeHover);
+        });
+
+        // ── GALLERY BUILD ───────────────────────────────────────────────
+        const gallery     = document.getElementById('gallery');
         const totalImages = 48;
-        
+
+        const chapters = {
+            1:  { number: 'Chapter I',   title: 'The Ink & the Line' },
+            17: { number: 'Chapter II',  title: 'Oil & Pigment' },
+            33: { number: 'Chapter III', title: 'The Remaining Forms' }
+        };
+
+        const captionTitles = ['Study', 'Fragment', 'Observation', 'Untitled', 'Composition'];
+
         for (let i = 1; i <= totalImages; i++) {
+
+            // Inject chapter divider at images 1, 17, 33
+            if (chapters[i]) {
+                const divider = document.createElement('div');
+                divider.className = 'chapter-divider';
+                divider.innerHTML = `
+                    <span class="chapter-divider-line top"></span>
+                    <p class="chapter-number">${chapters[i].number}</p>
+                    <h3 class="chapter-title">${chapters[i].title}</h3>
+                    <span class="chapter-divider-line bottom"></span>
+                `;
+                gallery.appendChild(divider);
+            }
+
+            // Photo 1 is PNG; all others are JPG
+            const src         = (i === 1) ? 'Aaron Photos/1.png' : `Aaron Photos/${i}.jpg`;
+            const titleWord   = captionTitles[Math.floor(Math.random() * captionTitles.length)];
+            const captionText = `${titleWord} — \u2116 ${String(i).padStart(3, '0')}`;
+
+            // Register in imageData array for lightbox (index = i - 1)
+            imageData.push({ src, caption: captionText });
+
             const item = document.createElement('div');
-            item.className = 'masonry-item';
-            
-            // Randomizing the titles slightly to feel like an archive
-            const titles = ["Study", "Fragment", "Observation", "Untitled", "Composition"];
-            const randomTitle = titles[Math.floor(Math.random() * titles.length)];
-            
+            item.className      = 'masonry-item';
+            item.dataset.imgIdx = String(i - 1);
+
             item.innerHTML = `
                 <div class="art-container interactive-hover">
-                    <img src="Aaron Photos/${i}.jpg" alt="Artwork ${i}" class="art-image" loading="lazy">
+                    <img src="${src}" alt="Artwork ${i}" class="art-image" loading="lazy">
                 </div>
                 <div class="caption">
-                    <span class="caption-title">${randomTitle}</span>
-                    <span class="caption-number">№ ${i.toString().padStart(3, '0')}</span>
+                    <span class="caption-title">${titleWord}</span>
+                    <span class="caption-number">\u2116 ${String(i).padStart(3, '0')}</span>
                 </div>
             `;
+
+            // Open lightbox on click
+            item.querySelector('.art-container').addEventListener('click', () => {
+                openLightbox(parseInt(item.dataset.imgIdx, 10));
+            });
+
             gallery.appendChild(item);
         }
 
-        // Attach hover effects to newly created images
+        // Attach hover cursors to all interactive elements (including freshly built ones)
         document.querySelectorAll('.interactive-hover').forEach(el => {
-            el.addEventListener('mouseenter', addHoverEffect);
-            el.addEventListener('mouseleave', removeHoverEffect);
+            el.addEventListener('mouseenter', addHover);
+            el.addEventListener('mouseleave', removeHover);
         });
 
-        // --- Master Animation Sequence ---
-        // We use window.onload to ensure the preloader stays until all images (or at least the layout) are ready.
-        window.onload = () => {
+        // ── TYPEWRITER PRELOADER ────────────────────────────────────────
+        const QUOTE       = '\u201cThe only journey is the one within.\u201d';
+        const ATTRIBUTION = '\u2014 Rainer Maria Rilke';
+
+        const twText  = document.getElementById('tw-text');
+        const twCursor = document.getElementById('tw-cursor');
+        const attrEl  = document.getElementById('preloader-attr');
+
+        let charIdx = 0;
+
+        function typeNextChar() {
+            if (charIdx < QUOTE.length) {
+                const ch = QUOTE[charIdx];
+                // Insert text node before the blinking cursor span
+                twText.insertBefore(document.createTextNode(ch), twCursor);
+                charIdx++;
+                // Slow down slightly on punctuation for dramatic effect
+                const delay = (ch === ',' || ch === '.' || ch === '\u2019') ? 180 : 42;
+                setTimeout(typeNextChar, delay);
+            } else {
+                // Typing done — remove cursor blink, show attribution, then trigger site reveal
+                twCursor.style.display = 'none';
+                attrEl.textContent = ATTRIBUTION;
+                gsap.to(attrEl, { opacity: 1, duration: 1, delay: 0.3 });
+                gsap.to('#preloader-line', { opacity: 1, duration: 0.8, delay: 0.7 });
+                gsap.to('#preloader-sub',  { opacity: 1, duration: 0.8, delay: 1.0 });
+
+                // Wait for reading, then launch the site
+                setTimeout(revealSite, 2200);
+            }
+        }
+
+        // ── SITE REVEAL ─────────────────────────────────────────────────
+        function revealSite() {
             const tl = gsap.timeline();
 
-            // 1. Preloader text fades out
-            tl.to("#preloader-content", {
-                opacity: 0,
-                y: -20,
-                duration: 1.5,
-                ease: "power2.inOut",
-                delay: 1.5 // Let them read the quote
+            tl.to('#preloader-content', {
+                opacity: 0, y: -20,
+                duration: 1.2, ease: 'power2.inOut'
             })
-            // 2. Preloader background slides up and away
-            .to("#preloader", {
+            .to('#preloader', {
                 yPercent: -100,
-                duration: 1.5,
-                ease: "expo.inOut"
+                duration: 1.5, ease: 'expo.inOut'
             })
-            // 3. Hero elements fade in
-            .from(["#hero-subtitle", "#hero-title"], {
-                y: 40,
-                opacity: 0,
-                duration: 1.5,
-                stagger: 0.2,
-                ease: "power3.out"
-            }, "-=0.5");
+            .from(['#hero-subtitle', '#hero-title'], {
+                y: 40, opacity: 0,
+                duration: 1.5, stagger: 0.2, ease: 'power3.out'
+            }, '-=0.5');
 
-            // 4. Initialize ScrollTrigger for Masonry Items
-            // We wait a tiny bit after the preloader lifts to calculate positions accurately
-            setTimeout(() => {
-                const items = gsap.utils.toArray('.masonry-item');
-                
-                items.forEach((item) => {
-                    const img = item.querySelector('.art-image');
-                    
-                    // Entrance fade-in as they scroll into view
-                    gsap.to(item, {
-                        opacity: 1,
-                        y: 0,
-                        duration: 1.2,
-                        ease: "power2.out",
-                        scrollTrigger: {
-                            trigger: item,
-                            start: "top 85%", 
-                            toggleActions: "play none none reverse"
-                        }
-                    });
+            // Init ScrollTrigger after preloader clears the viewport
+            setTimeout(initScrollAnimations, 500);
+        }
 
-                    // Subtle Parallax effect on the image inside its container
-                    gsap.to(img, {
-                        yPercent: 10,
-                        ease: "none",
-                        scrollTrigger: {
-                            trigger: item,
-                            start: "top bottom",
-                            end: "bottom top",
-                            scrub: true
-                        }
-                    });
+        function initScrollAnimations() {
+            // Chapter dividers — simple fade in
+            gsap.utils.toArray('.chapter-divider').forEach(div => {
+                gsap.to(div, {
+                    opacity: 1, duration: 1.6, ease: 'power2.out',
+                    scrollTrigger: {
+                        trigger: div,
+                        start: 'top 80%',
+                        toggleActions: 'play none none reverse'
+                    }
                 });
-                
-                // Refresh ScrollTrigger calculations after everything is built
-                ScrollTrigger.refresh();
-            }, 500);
+            });
+
+            // Masonry items — clip-path wipe reveal (left to right)
+            gsap.utils.toArray('.masonry-item').forEach(item => {
+                const img = item.querySelector('.art-image');
+
+                gsap.to(item, {
+                    clipPath: 'inset(0 0% 0 0)',
+                    duration: 1.1, ease: 'power3.out',
+                    scrollTrigger: {
+                        trigger: item,
+                        start: 'top 88%',
+                        toggleActions: 'play none none reverse'
+                    }
+                });
+
+                // Subtle parallax on the inner image
+                gsap.to(img, {
+                    yPercent: 10, ease: 'none',
+                    scrollTrigger: {
+                        trigger: item,
+                        start: 'top bottom',
+                        end: 'bottom top',
+                        scrub: true
+                    }
+                });
+            });
+
+            ScrollTrigger.refresh();
+        }
+
+        // ── BOOT SEQUENCE ────────────────────────────────────────────────
+        window.onload = () => {
+            // Small delay so the page has fully painted before we start typing
+            setTimeout(typeNextChar, 500);
         };
     </script>
 </body>
