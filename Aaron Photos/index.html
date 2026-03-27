@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aaron Marker | The Archive</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- GSAP for High-End Motion -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    
+    <style>
+        /* Typography Setup */
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&family=Inter:wght@200;300;400&display=swap');
+        
+        :root {
+            --bg-color: #050505;
+            --text-main: #e0e0e0;
+            --text-muted: #666666;
+            --accent: #3a0000;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            cursor: none; /* Hide default cursor for custom one */
+        }
+
+        .serif { font-family: 'Playfair Display', serif; }
+
+        ::selection { background: rgba(255,255,255,0.1); color: #fff; }
+
+        /* Procedural Film Grain */
+        .film-grain {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            pointer-events: none; z-index: 50; opacity: 0.06;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* Custom Cursor */
+        #cursor-dot, #cursor-ring {
+            position: fixed; top: 0; left: 0; transform: translate(-50%, -50%);
+            border-radius: 50%; pointer-events: none; z-index: 9999;
+        }
+        #cursor-dot { width: 6px; height: 6px; background: white; }
+        #cursor-ring { width: 36px; height: 36px; border: 1px solid rgba(255,255,255,0.4); transition: width 0.3s, height 0.3s, border-color 0.3s; }
+        
+        .hover-active #cursor-ring { width: 50px; height: 50px; border-color: white; background: rgba(255,255,255,0.05); }
+
+        /* Preloader */
+        #preloader {
+            position: fixed; inset: 0; background: var(--bg-color);
+            z-index: 9990; display: flex; flex-direction: column;
+            justify-content: center; items-center; align-items: center; text-align: center;
+        }
+
+        /* Editorial Masonry Layout */
+        .masonry-grid {
+            column-count: 1; column-gap: 3rem;
+            padding: 2rem; max-w: 90rem; margin: 0 auto;
+        }
+        @media (min-width: 768px) { .masonry-grid { column-count: 2; } }
+        @media (min-width: 1200px) { .masonry-grid { column-count: 3; } }
+
+        .masonry-item {
+            break-inside: avoid; margin-bottom: 5rem;
+            position: relative; opacity: 0; transform: translateY(40px);
+        }
+
+        /* Image Styling & FX */
+        .art-container {
+            overflow: hidden; position: relative; background: #0a0a0a;
+            border: 1px solid rgba(255,255,255,0.03);
+        }
+        
+        .art-image {
+            width: 100%; height: auto; display: block;
+            filter: grayscale(40%) contrast(1.1) brightness(0.9);
+            transition: filter 1s cubic-bezier(0.16, 1, 0.3, 1), transform 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+            will-change: transform, filter;
+        }
+
+        .masonry-item:hover .art-image {
+            filter: grayscale(0%) contrast(1.05) brightness(1);
+            transform: scale(1.04);
+        }
+
+        .caption {
+            margin-top: 1.5rem; display: flex; justify-content: space-between; align-items: baseline;
+        }
+        .caption-title { font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); }
+        .caption-number { font-size: 0.65rem; letter-spacing: 0.2em; opacity: 0.4; font-family: monospace; }
+
+        /* Audio Button */
+        .audio-btn {
+            background: none; border: 1px solid rgba(255,255,255,0.2);
+            padding: 0.5rem 1rem; border-radius: 50px; color: white;
+            font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase;
+            cursor: none; transition: all 0.3s;
+        }
+        .audio-btn:hover { background: white; color: black; }
+        
+        /* Smooth Scroll Setup */
+        html { scroll-behavior: auto; }
+    </style>
+</head>
+<body>
+
+    <!-- Cinematic Preloader -->
+    <div id="preloader">
+        <div class="max-w-2xl px-6" id="preloader-content">
+            <p class="serif italic text-2xl md:text-4xl text-gray-300 leading-relaxed mb-8">
+                "The canvas is a mirror, reflecting not the world as it is, but the shadows we cast upon it."
+            </p>
+            <div class="w-px h-12 bg-white/20 mx-auto mb-8"></div>
+            <p class="text-[9px] uppercase tracking-[0.4em] text-gray-500">Loading the Archive...</p>
+        </div>
+    </div>
+
+    <!-- UI Elements -->
+    <div class="film-grain"></div>
+    <div id="cursor-dot"></div>
+    <div id="cursor-ring"></div>
+
+    <!-- Hidden Audio Player (Cinematic Dark Ambient) -->
+    <audio id="bg-audio" loop>
+        <!-- Using a high-quality royalty-free ambient drone placeholder -->
+        <source src="https://cdn.pixabay.com/download/audio/2022/10/25/audio_2e259e8f47.mp3?filename=dark-ambient-drone-123793.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full p-6 md:p-10 flex justify-between items-start z-40 mix-blend-difference pointer-events-none">
+        <div class="pointer-events-auto interactive-hover">
+            <h1 class="serif text-2xl md:text-4xl italic text-white leading-none">Aaron Marker</h1>
+            <p class="text-[9px] uppercase tracking-[0.4em] mt-3 text-gray-400">Selected Works & Fragments</p>
+        </div>
+        <div class="pointer-events-auto interactive-hover">
+            <button class="audio-btn" id="audio-toggle">Audio: Off</button>
+        </div>
+    </nav>
+
+    <!-- Hero Spacer -->
+    <header class="h-[60vh] flex flex-col items-center justify-end pb-20 text-center relative z-10">
+        <p class="text-[10px] uppercase tracking-[0.5em] text-gray-500 mb-6" id="hero-subtitle">Chapter I</p>
+        <h2 class="serif text-5xl md:text-8xl italic text-white opacity-90" id="hero-title">The Fragments</h2>
+    </header>
+
+    <!-- Masonry Gallery -->
+    <main class="relative z-10 pb-40">
+        <div class="masonry-grid" id="gallery">
+            <!-- JavaScript will inject the 48 images here -->
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="py-32 border-t border-white/5 text-center relative z-10">
+        <h2 class="serif italic text-3xl text-gray-500 mb-6">Fin.</h2>
+        <p class="text-[10px] uppercase tracking-widest text-gray-600">&copy; 2026 Aaron Marker</p>
+    </footer>
+
+    <!-- Core Logic -->
+    <script>
+        gsap.registerPlugin(ScrollTrigger);
+
+        // --- Custom Cursor Logic ---
+        const cursorDot = document.getElementById('cursor-dot');
+        const cursorRing = document.getElementById('cursor-ring');
+        
+        window.addEventListener('mousemove', (e) => {
+            gsap.to(cursorDot, { x: e.clientX, y: e.clientY, duration: 0.1 });
+            gsap.to(cursorRing, { x: e.clientX, y: e.clientY, duration: 0.4, ease: "power2.out" });
+        });
+
+        const addHoverEffect = () => {
+            document.body.classList.add('hover-active');
+        };
+        const removeHoverEffect = () => {
+            document.body.classList.remove('hover-active');
+        };
+
+        // --- Audio Logic ---
+        const audio = document.getElementById('bg-audio');
+        const audioBtn = document.getElementById('audio-toggle');
+        let isPlaying = false;
+
+        audioBtn.addEventListener('click', () => {
+            if (isPlaying) {
+                audio.pause();
+                audioBtn.innerText = "Audio: Off";
+                gsap.to(audioBtn, { backgroundColor: "transparent", color: "white" });
+            } else {
+                audio.volume = 0.4; // Keep it subtle and atmospheric
+                audio.play();
+                audioBtn.innerText = "Audio: On";
+                gsap.to(audioBtn, { backgroundColor: "white", color: "black" });
+            }
+            isPlaying = !isPlaying;
+        });
+        audioBtn.addEventListener('mouseenter', addHoverEffect);
+        audioBtn.addEventListener('mouseleave', removeHoverEffect);
+
+        // --- Gallery Generation (48 Images) ---
+        const gallery = document.getElementById('gallery');
+        const totalImages = 48;
+        
+        for (let i = 1; i <= totalImages; i++) {
+            const item = document.createElement('div');
+            item.className = 'masonry-item';
+            
+            // Randomizing the titles slightly to feel like an archive
+            const titles = ["Study", "Fragment", "Observation", "Untitled", "Composition"];
+            const randomTitle = titles[Math.floor(Math.random() * titles.length)];
+            
+            item.innerHTML = `
+                <div class="art-container interactive-hover">
+                    <img src="Aaron Photos/${i}.jpg" alt="Artwork ${i}" class="art-image" loading="lazy">
+                </div>
+                <div class="caption">
+                    <span class="caption-title">${randomTitle}</span>
+                    <span class="caption-number">№ ${i.toString().padStart(3, '0')}</span>
+                </div>
+            `;
+            gallery.appendChild(item);
+        }
+
+        // Attach hover effects to newly created images
+        document.querySelectorAll('.interactive-hover').forEach(el => {
+            el.addEventListener('mouseenter', addHoverEffect);
+            el.addEventListener('mouseleave', removeHoverEffect);
+        });
+
+        // --- Master Animation Sequence ---
+        // We use window.onload to ensure the preloader stays until all images (or at least the layout) are ready.
+        window.onload = () => {
+            const tl = gsap.timeline();
+
+            // 1. Preloader text fades out
+            tl.to("#preloader-content", {
+                opacity: 0,
+                y: -20,
+                duration: 1.5,
+                ease: "power2.inOut",
+                delay: 1.5 // Let them read the quote
+            })
+            // 2. Preloader background slides up and away
+            .to("#preloader", {
+                yPercent: -100,
+                duration: 1.5,
+                ease: "expo.inOut"
+            })
+            // 3. Hero elements fade in
+            .from(["#hero-subtitle", "#hero-title"], {
+                y: 40,
+                opacity: 0,
+                duration: 1.5,
+                stagger: 0.2,
+                ease: "power3.out"
+            }, "-=0.5");
+
+            // 4. Initialize ScrollTrigger for Masonry Items
+            // We wait a tiny bit after the preloader lifts to calculate positions accurately
+            setTimeout(() => {
+                const items = gsap.utils.toArray('.masonry-item');
+                
+                items.forEach((item) => {
+                    const img = item.querySelector('.art-image');
+                    
+                    // Entrance fade-in as they scroll into view
+                    gsap.to(item, {
+                        opacity: 1,
+                        y: 0,
+                        duration: 1.2,
+                        ease: "power2.out",
+                        scrollTrigger: {
+                            trigger: item,
+                            start: "top 85%", 
+                            toggleActions: "play none none reverse"
+                        }
+                    });
+
+                    // Subtle Parallax effect on the image inside its container
+                    gsap.to(img, {
+                        yPercent: 10,
+                        ease: "none",
+                        scrollTrigger: {
+                            trigger: item,
+                            start: "top bottom",
+                            end: "bottom top",
+                            scrub: true
+                        }
+                    });
+                });
+                
+                // Refresh ScrollTrigger calculations after everything is built
+                ScrollTrigger.refresh();
+            }, 500);
+        };
+    </script>
+</body>
+</html>
